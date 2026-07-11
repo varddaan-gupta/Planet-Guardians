@@ -1,4 +1,5 @@
-"""Static game data: the 17 SDGs with quiz questions, ranks, and achievements."""
+"""Static game data: the 17 SDGs with quiz questions, ranks, avatars, and
+achievements (now grouped into categories for the Achievements page)."""
 
 SDGS = [
     {"id": 1, "name": "No Poverty", "color": "#E5243B", "emoji": "🚫", "questions": [
@@ -223,13 +224,16 @@ SDGS = [
     ]},
 ]
 
+# ---------------------------------------------------------------------------
+# Ranks / levels
+# ---------------------------------------------------------------------------
 RANKS = [
     {"name": "Seedling", "min": 0, "icon": "🌱"},
     {"name": "Sprout", "min": 60, "icon": "🌿"},
     {"name": "Grower", "min": 150, "icon": "🍃"},
     {"name": "Changemaker", "min": 280, "icon": "🌾"},
     {"name": "Guardian", "min": 430, "icon": "🛡️"},
-    {"name": "SDG Hero", "min": 600, "icon": "🌍"},
+    {"name": "Planet Guardian", "min": 600, "icon": "🌍"},
 ]
 
 
@@ -243,32 +247,96 @@ def rank_for(xp):
     return current, nxt
 
 
-ACHIEVEMENTS = [
-    {"id": "first_mission", "name": "First Mission", "icon": "🚩",
-     "check": lambda p: len(p.get("completed", {})) >= 1},
-    {"id": "perfect_score", "name": "Perfect Score", "icon": "💯",
-     "check": lambda p: p.get("had_perfect", False)},
-    {"id": "streak", "name": "Streak Master", "icon": "🔥",
-     "check": lambda p: p.get("best_streak", 0) >= 5},
-    {"id": "halfway", "name": "Halfway There", "icon": "🧭",
-     "check": lambda p: len(p.get("completed", {})) >= 9},
-    {"id": "full_world", "name": "World Changer", "icon": "🏆",
-     "check": lambda p: len(p.get("completed", {})) >= 17},
-    {"id": "high_scorer", "name": "High Scorer", "icon": "⭐",
-     "check": lambda p: p.get("xp", 0) >= 500},
-    {"id": "ai_explorer", "name": "AI Explorer", "icon": "🤖",
-     "check": lambda p: p.get("ai_questions_answered", 0) >= 1},
-    {"id": "reflective_thinker", "name": "Reflective Thinker", "icon": "🪞",
-     "check": lambda p: p.get("good_reflections", 0) >= 3},
+def level_number(xp):
+    """A simple numeric level shown alongside the rank name, e.g. 'Level 8'.
+    Every 50 XP within the current rank band adds a level, so leveling feels
+    continuous rather than only changing at rank-up moments."""
+    current, _ = rank_for(xp)
+    return 1 + (xp - current["min"]) // 50 + RANKS.index(current) * 3
+
+
+# ---------------------------------------------------------------------------
+# Avatars (stylized icon badges -- no external art assets required)
+# ---------------------------------------------------------------------------
+AVATARS = [
+    {"id": "eco", "name": "Eco Guardian", "emoji": "🌿", "color": "#3FA796"},
+    {"id": "ocean", "name": "Ocean Guardian", "emoji": "🌊", "color": "#0A97D9"},
+    {"id": "forest", "name": "Forest Guardian", "emoji": "🌳", "color": "#56C02B"},
+    {"id": "energy", "name": "Energy Guardian", "emoji": "⚡", "color": "#FCC30B"},
+    {"id": "nature", "name": "Nature Guardian", "emoji": "🦋", "color": "#B18CF2"},
+    {"id": "peace", "name": "Peace Guardian", "emoji": "🕊️", "color": "#5BA8D6"},
 ]
 
 
+def avatar_by_id(avatar_id):
+    return next((a for a in AVATARS if a["id"] == avatar_id), AVATARS[0])
+
+
+# ---------------------------------------------------------------------------
+# Achievements (grouped into categories for the Achievements page)
+# ---------------------------------------------------------------------------
+ACHIEVEMENTS = [
+    {"id": "first_mission", "name": "Mission Rookie", "icon": "🚩", "category": "Mission",
+     "desc": "Complete your first mission.",
+     "check": lambda p: len(p.get("completed", {})) >= 1},
+    {"id": "halfway", "name": "Halfway There", "icon": "🧭", "category": "SDG",
+     "desc": "Complete 9 of the 17 SDGs.",
+     "check": lambda p: len(p.get("completed", {})) >= 9},
+    {"id": "full_world", "name": "World Changer", "icon": "🏆", "category": "SDG",
+     "desc": "Complete all 17 SDGs.",
+     "check": lambda p: len(p.get("completed", {})) >= 17},
+    {"id": "sdg_explorer", "name": "SDG Explorer", "icon": "🗺️", "category": "SDG",
+     "desc": "Complete quizzes for 5 different SDGs.",
+     "check": lambda p: len(p.get("completed", {})) >= 5},
+    {"id": "perfect_score", "name": "Perfect Score", "icon": "💯", "category": "Mission",
+     "desc": "Score 100% on a Classic Quiz.",
+     "check": lambda p: p.get("had_perfect", False)},
+    {"id": "mission_expert", "name": "Mission Expert", "icon": "🎯", "category": "Mission",
+     "desc": "Complete 10 missions.",
+     "check": lambda p: len(p.get("completed", {})) >= 10},
+    {"id": "streak", "name": "Streak Master", "icon": "🔥", "category": "Consistency",
+     "desc": "Answer 5 questions correctly in a row.",
+     "check": lambda p: p.get("best_streak", 0) >= 5},
+    {"id": "ai_explorer", "name": "AI Explorer", "icon": "🤖", "category": "AI Quiz",
+     "desc": "Answer your first AI-generated question.",
+     "check": lambda p: p.get("ai_questions_answered", 0) >= 1},
+    {"id": "ai_regular", "name": "AI Regular", "icon": "🧠", "category": "AI Quiz",
+     "desc": "Answer 10 AI-generated questions.",
+     "check": lambda p: p.get("ai_questions_answered", 0) >= 10},
+    {"id": "reflective_thinker", "name": "Reflective Thinker", "icon": "🪞", "category": "Learning",
+     "desc": "Get 3 strong-rated Field Reflections.",
+     "check": lambda p: p.get("good_reflections", 0) >= 3},
+    {"id": "high_scorer", "name": "High Scorer", "icon": "⭐", "category": "Learning",
+     "desc": "Reach 500 total XP.",
+     "check": lambda p: p.get("xp", 0) >= 500},
+    {"id": "quiz_genius", "name": "Quiz Genius", "icon": "🧩", "category": "Learning",
+     "desc": "Answer 20 questions correctly in total.",
+     "check": lambda p: p.get("total_correct", 0) >= 20},
+    {"id": "daily_3", "name": "Three-Day Streak", "icon": "📅", "category": "Consistency",
+     "desc": "Log in 3 days in a row.",
+     "check": lambda p: p.get("login_streak", 0) >= 3},
+    {"id": "daily_7", "name": "Consistency Champion", "icon": "🗓️", "category": "Consistency",
+     "desc": "Log in 7 days in a row.",
+     "check": lambda p: p.get("login_streak", 0) >= 7},
+    {"id": "collector", "name": "Collector", "icon": "🎁", "category": "Mission",
+     "desc": "Collect 5 rewards.",
+     "check": lambda p: p.get("rewards_collected", 0) >= 5},
+    {"id": "sustainability_master", "name": "Sustainability Master", "icon": "👑", "category": "SDG",
+     "desc": "Reach the Planet Guardian rank.",
+     "check": lambda p: p.get("xp", 0) >= 600},
+]
+
+ACHIEVEMENT_CATEGORIES = ["SDG", "Mission", "AI Quiz", "Learning", "Consistency"]
+
+
 def check_new_badges(profile):
-    """Mutates profile['badges'] in place, returns list of newly earned achievement dicts."""
+    """Mutates profile['badges'] in place, returns list of newly earned
+    achievement dicts. Also grants a small coin bonus per badge."""
     earned = []
     badges = profile.setdefault("badges", [])
     for a in ACHIEVEMENTS:
         if a["id"] not in badges and a["check"](profile):
             badges.append(a["id"])
+            profile["coins"] = profile.get("coins", 0) + 50
             earned.append(a)
     return earned
